@@ -23,24 +23,28 @@ print("=" * 60)
 df = pd.read_csv(DATA_PATH)
 print(f"\n[1] Loaded: {df.shape[0]:,} rows × {df.shape[1]} columns")
 
-# Scale Amount and Time (V1-V28 are already PCA-scaled)
-scaler       = StandardScaler()
-df['Amount'] = scaler.fit_transform(df[['Amount']].values)
-df['Time']   = scaler.fit_transform(df[['Time']].values)
-print(f"\n[2] Scaled Amount and Time.")
-print(f"    Amount → mean: {df['Amount'].mean():.4f}, std: {df['Amount'].std():.4f}")
-print(f"    Time   → mean: {df['Time'].mean():.4f},   std: {df['Time'].std():.4f}")
-
-X = df.drop('Class', axis=1).values
+X_df = df.drop('Class', axis=1)
 y = df['Class'].values
-print(f"\n[3] X shape: {X.shape}   y shape: {y.shape}")
+time_idx = X_df.columns.get_loc('Time')
+amount_idx = X_df.columns.get_loc('Amount')
+X = X_df.values
+print(f"\n[2] X shape: {X.shape}   y shape: {y.shape}")
 
 # stratify=y preserves the 0.17% fraud ratio in both train and test sets
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y)
-print(f"\n[4] Train/Test split (80/20 stratified):")
+print(f"\n[3] Train/Test split (80/20 stratified):")
 print(f"    Train: {X_train.shape[0]:,}  Test: {X_test.shape[0]:,}")
 print(f"    Train fraud: {y_train.sum()}  Test fraud: {y_test.sum()}")
+
+# Fit StandardScaler ONLY on training split to prevent test-set leakage
+amount_scaler = StandardScaler()
+time_scaler = StandardScaler()
+X_train[:, amount_idx] = amount_scaler.fit_transform(X_train[:, [amount_idx]]).ravel()
+X_test[:, amount_idx]  = amount_scaler.transform(X_test[:, [amount_idx]]).ravel()
+X_train[:, time_idx]   = time_scaler.fit_transform(X_train[:, [time_idx]]).ravel()
+X_test[:, time_idx]    = time_scaler.transform(X_test[:, [time_idx]]).ravel()
+print(f"\n[4] Scaled Amount and Time (fit on train split only).")
 
 # SMOTE on training data ONLY — never on test (that would be data leakage)
 print(f"\n[5] Applying SMOTE to training data only...")

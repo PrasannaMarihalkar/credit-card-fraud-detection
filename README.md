@@ -11,7 +11,7 @@ Fraud detection is a needle-in-a-haystack problem: **1 fraud in every 577 transa
 This project tackles that with three techniques used in real production fraud systems:
 - **SMOTE** — generates synthetic fraud examples to fix the class imbalance
 - **AUC-ROC + Average Precision** — metrics that actually measure fraud-catching ability
-- **SHAP** — explains *why* the model flagged a transaction (legally required at real banks)
+- **SHAP** — explains *why* the model flagged a transaction (widely used for model interpretability and audit explanations in regulated finance)
 
 <br>
 
@@ -23,7 +23,7 @@ This project tackles that with three techniques used in real production fraud sy
 | Random Forest | 0.9731 | 0.8747 | 0.84 | 0.85 |
 | **XGBoost** ✅ | **0.9800** | **0.8640** | **0.88** | **0.53** |
 
-**XGBoost chosen as best model** — highest AUC-ROC (best overall discrimination) and strongest Average Precision (best performance on the rare fraud class).
+**XGBoost** achieved the highest AUC-ROC (`0.9800`) and Fraud Recall (`0.88`), while **Random Forest** achieved the highest Average Precision (`0.8747`) and Fraud Precision (`0.85`) in the recorded run.
 
 > **What AUC-ROC 0.98 means in plain English:** If you randomly pick one fraud transaction and one normal transaction, this model assigns a higher fraud score to the fraud one **98% of the time**.
 
